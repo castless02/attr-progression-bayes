@@ -176,13 +176,12 @@ const NAMES=["NT-proBNP","eGFR","6MWD","KCCQ"],UN=["ng/L","mL/min","m","pts"];
 const PRE={
  "Patient A":{vis:[[0,"","",350,70],[12,"","",310,64]],odi:0,hf:0},
  "Patient B":{vis:[[0,2000,60,"",""],[12,3000,42,"",""]],odi:0,hf:0},
- "Three visits":{vis:[[0,1800,62,380,72],[6,2300,58,360,70],[12,2900,55,330,63]],odi:null,hf:0},
  "With admission":{vis:[[0,2400,55,300,60],[5,3300,50,"",52],[11,4100,47,255,50]],odi:1,hf:1},
  "Clear":{vis:[[0,"","","",""],[12,"","","",""]],odi:null,hf:null}};
-let st;try{st=JSON.parse(localStorage.getItem("attr-calc-v3"))}catch(e){}
-if(!st||!Array.isArray(st.vis))st={...JSON.parse(JSON.stringify(PRE["Three visits"])),pi:0.3,noise:"reml",pre:"Three visits"};
+let st;try{st=JSON.parse(localStorage.getItem("attr-calc-v4"))}catch(e){}
+if(!st||!Array.isArray(st.vis))st={...JSON.parse(JSON.stringify(PRE["Patient B"])),pi:0.3,noise:"reml",pre:"Patient B"};
 const $=id=>document.getElementById(id);
-const save=()=>{try{localStorage.setItem("attr-calc-v3",JSON.stringify(st))}catch(e){}};
+const save=()=>{try{localStorage.setItem("attr-calc-v4",JSON.stringify(st))}catch(e){}};
 const num=x=>{if(x===""||x==null)return null;const v=parseFloat(String(x).replace(",","."));return isNaN(v)?null:v};
 const H=["Mo.","NT&#8209;proBNP<br>ng/L","eGFR<br>mL/min","6MWD<br>m","KCCQ<br>points",""];
 function renderPre(){$("presets").innerHTML=Object.keys(PRE).map(k=>`<button type="button" data-p="${k}" class="${st.pre===k?"on":""}">${k}</button>`).join("")}
