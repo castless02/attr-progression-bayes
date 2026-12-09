@@ -124,7 +124,7 @@ footer a,a{color:var(--acc)}
 
 <footer>
 <details><summary>How it works</summary>
-<p>Each parameter has a hidden state, truly worsening or not. The visits are compared with what each state predicts, accounting for visit-to-visit noise, correlated errors at the same visit and the patient's own level; the 32 combinations of states are enumerated exactly. Assumed 12-month change in progression: NT-proBNP +60%, eGFR −25%, 6MWD −50 m, KCCQ −10 points. Parameters are aggregate estimates from the study cohort. Visit-to-visit noise uses the robust estimate by default; the REML estimate is higher and gives more conservative probabilities. The 2025 rule is checked between the first and last value of each parameter.</p>
+<p>Each parameter has a hidden state, truly worsening or not. The visits are compared with what each state predicts, accounting for visit-to-visit noise, correlated errors at the same visit and the patient's own level; the 32 combinations of states are enumerated exactly. Assumed 12-month change in progression: NT-proBNP +60%, eGFR −25%, 6MWD −50 m, KCCQ −10 points. Parameters are aggregate estimates from the study cohort. Visit-to-visit noise uses the REML estimate by default, as in the article; the robust estimate is lower and gives less conservative probabilities. The 2025 rule is checked between the first and last value of each parameter.</p>
 </details>
 <p>Research tool. Code and method: <a href="https://github.com/castless02/attr-progression-bayes">github.com/castless02/attr-progression-bayes</a></p>
 </footer>
@@ -176,17 +176,16 @@ const NAMES=["NT-proBNP","eGFR","6MWD","KCCQ"],UN=["ng/L","mL/min","m","pts"];
 const PRE={
  "Patient A":{vis:[[0,"","",350,70],[12,"","",310,64]],odi:0,hf:0},
  "Patient B":{vis:[[0,2000,60,"",""],[12,3000,42,"",""]],odi:0,hf:0},
- "With admission":{vis:[[0,2400,55,300,60],[5,3300,50,"",52],[11,4100,47,255,50]],odi:1,hf:1},
  "Clear":{vis:[[0,"","","",""],[12,"","","",""]],odi:null,hf:null}};
-let st;try{st=JSON.parse(localStorage.getItem("attr-calc-v5"))}catch(e){}
-if(!st||!Array.isArray(st.vis))st={...JSON.parse(JSON.stringify(PRE["Patient B"])),pi:0.3,noise:"robust",pre:"Patient B"};
+let st;try{st=JSON.parse(localStorage.getItem("attr-calc-v6"))}catch(e){}
+if(!st||!Array.isArray(st.vis))st={...JSON.parse(JSON.stringify(PRE["Patient B"])),pi:0.3,noise:"reml",pre:"Patient B"};
 const $=id=>document.getElementById(id);
-const save=()=>{try{localStorage.setItem("attr-calc-v5",JSON.stringify(st))}catch(e){}};
+const save=()=>{try{localStorage.setItem("attr-calc-v6",JSON.stringify(st))}catch(e){}};
 const num=x=>{if(x===""||x==null)return null;const v=parseFloat(String(x).replace(",","."));return isNaN(v)?null:v};
 const H=["Mo.","NT&#8209;proBNP<br>ng/L","eGFR<br>mL/min","6MWD<br>m","KCCQ<br>points",""];
 function renderPre(){$("presets").innerHTML=Object.keys(PRE).map(k=>`<button type="button" data-p="${k}" class="${st.pre===k?"on":""}">${k}</button>`).join("")}
 function renderVis(){$("vis").innerHTML=H.map(h=>`<div class="h">${h}</div>`).join("")+st.vis.map((r,i)=>r.map((v,j)=>`<input inputmode="decimal" data-i="${i}" data-j="${j}" value="${v==null?"":v}" placeholder="${j?"—":""}" aria-label="${j?NAMES[j-1]:"Month"}, visit ${i+1}">`).join("")+`<button class="x" type="button" data-d="${i}" aria-label="Remove visit ${i+1}">×</button>`).join("")}
-function renderSeg(){document.querySelectorAll(".seg").forEach(s=>{const k=s.dataset.k;const o=k==="noise"?[["robust","Robust"],["reml","REML (conservative)"]]:[[1,"Yes"],[0,"No"],[null,"Unknown"]];
+function renderSeg(){document.querySelectorAll(".seg").forEach(s=>{const k=s.dataset.k;const o=k==="noise"?[["reml","REML"],["robust","Robust (less conservative)"]]:[[1,"Yes"],[0,"No"],[null,"Unknown"]];
  s.innerHTML=o.map(([v,l])=>`<button type="button" data-v="${v}" class="${String(st[k])===String(v)?"on":""}">${l}</button>`).join("")})}
 function compute(){
  const visits=st.vis.map(r=>({m:num(r[0]),v:r.slice(1).map(num)})).filter(x=>x.m!==null);
