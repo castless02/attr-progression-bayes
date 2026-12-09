@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATTR-CM progression calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf8;--card:#fff;--ink:#1c1c1c;--mut:#6b6b6b;--line:#e4e1dc;--acc:#24476b;--soft:#e9eef3;--pos:#9c3d1f}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--card:#1c1c1c;--ink:#ececec;--mut:#9a9a9a;--line:#2e2e2e;--acc:#8fb4da;--soft:#2f4a66;--pos:#e39a7c}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 20px 56px}
+header{margin-bottom:28px}
+h1{font:600 clamp(28px,4vw,38px)/1.1 "Source Serif 4",Georgia,serif;letter-spacing:-.01em;margin:0 0 8px}
+.sub{color:var(--mut);max-width:60ch;margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px}
+.label{font-size:13px;color:var(--mut);margin:0 0 10px}
+h2{font:600 18px/1.3 "Source Serif 4",Georgia,serif;margin:0 0 4px}
+.sec+.sec{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.presets{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:4px 0 14px}
+.presets button{all:unset;cursor:pointer;color:var(--acc);border-bottom:1px solid transparent}
+.presets button:hover,.presets button.on{border-bottom-color:currentColor}
+.presets button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.vis{display:grid;grid-template-columns:3.6em repeat(4,minmax(0,1fr)) 1.6em;gap:6px 8px;align-items:center}
+.vis .h{font-size:12px;color:var(--mut);line-height:1.2;text-align:right}
+.vis .h:first-child{text-align:left}
+.vis input{width:100%;font:inherit;font-variant-numeric:tabular-nums;text-align:right;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.vis input:focus{outline:none;border-color:var(--acc);background:var(--card)}
+.x{all:unset;cursor:pointer;color:var(--mut);text-align:center;font-size:18px;line-height:1}
+.x:hover{color:var(--pos)}
+.link{all:unset;cursor:pointer;color:var(--acc);font-size:14px;margin-top:10px;display:inline-block}
+.ev{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;padding:6px 0;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex:none}
+.seg button{all:unset;cursor:pointer;padding:5px 12px;font-size:14px;color:var(--mut)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--acc);color:var(--card);font-weight:600}
+details{font-size:15px}
+summary{cursor:pointer;color:var(--acc);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+ "}
+details[open] summary::before{content:"− "}
+.set{display:grid;gap:12px;margin-top:12px}
+.set .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+input[type=range]{flex:1;accent-color:var(--acc)}
+.res{position:sticky;top:20px}
+.p{font:600 64px/1 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.verdict{font-size:17px;margin:10px 0 18px}
+.scale{position:relative;height:6px;background:var(--line);border-radius:3px;margin:8px 0 6px}
+.scale .rg{position:absolute;top:0;bottom:0;background:var(--soft)}
+.scale .dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--acc);border:2px solid var(--card);transition:left .25s}
+.scale .half{position:absolute;left:50%;top:-5px;bottom:-5px;border-left:1px solid var(--mut)}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.rule{display:flex;justify-content:space-between;gap:2px 12px;align-items:baseline;flex-wrap:wrap}
+.rule .rs{font-size:14px;color:var(--mut);width:100%}
+.rule b{font-weight:600}.posw{color:var(--pos)}
+.crit{list-style:none;padding:0;margin:10px 0 0;font-size:14px}
+.crit li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}
+.crit em{font-style:normal;color:var(--mut)}.crit em.m{color:var(--pos);font-weight:600}
+.par{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.6em;gap:4px 12px;align-items:center;font-size:15px;margin-top:6px}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .25s}
+.par .v{text-align:right;font-variant-numeric:tabular-nums}
+.par small{grid-column:2/4;color:var(--mut);font-size:13px;margin-top:-4px}
+footer{margin-top:36px;font-size:14px;color:var(--mut);max-width:70ch}
+footer a,a{color:var(--acc)}
+.vscroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.vis .h{white-space:nowrap}
+.mini{display:none}
+@media(max-width:820px){.res{position:static}
+ .mini{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 20px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);font-size:15px;transform:translateY(110%);transition:transform .2s}
+ .mini.show{transform:none}.mini b{font:600 22px/1 "Source Serif 4",Georgia,serif}
+ .wrap{padding-bottom:80px}}
+@media(max-width:520px){.wrap{padding:28px 14px 80px}.card{padding:16px}.vis{grid-template-columns:2.3em repeat(4,minmax(0,1fr)) .9em;gap:6px 5px}.vis input{padding:7px 4px}.vis .h{font-size:10.5px}.p{font-size:56px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="wrap">
+
+<header>
+<h1>ATTR-CM progression calculator</h1>
+<p class="sub">Is the patient truly progressing, or is it measurement noise? Enter the visits of one patient to get the probability that at least 2 of the 6 criteria of the 2025 rule are truly worsening.</p>
+</header>
+
+<div class="grid">
+<section class="card">
+ <div class="sec">
+  <h2>Visits</h2>
+  <div class="presets" id="presets"></div>
+  <div class="vscroll"><div class="vis" id="vis"></div></div>
+  <button class="link" id="add" type="button">+ Add visit</button>
+ </div>
+ <div class="sec">
+  <h2>Events in the window</h2>
+  <div class="ev"><span>Loop diuretic intensification</span><div class="seg" data-k="odi"></div></div>
+  <div class="ev"><span>Heart-failure hospitalization</span><div class="seg" data-k="hf"></div></div>
+ </div>
+ <div class="sec">
+  <details><summary>Model settings</summary>
+   <div class="set">
+    <div class="row"><label for="pi">Prior probability π</label><input type="range" id="pi" min="0.05" max="0.6" step="0.05"><span id="piV"></span></div>
+    <div class="row"><span>Visit-to-visit noise</span><div class="seg" data-k="noise"></div></div>
+   </div>
+  </details>
+ </div>
+</section>
+
+<section class="card res" aria-live="polite">
+ <p class="label">Probability of true progression (≥2 of 6 criteria)</p>
+ <div class="p" id="p">–</div>
+ <div class="scale"><span class="rg" id="rg"></span><span class="half"></span><span class="dot" id="dot"></span></div>
+ <div class="ticks"><span>0</span><span>0.5</span><span>1</span></div>
+ <p class="note" id="range"></p>
+ <p class="verdict" id="verdict"></p>
+ <div class="sec">
+  <div class="rule"><span>2025 rule</span><span id="rule"></span><span class="rs" id="rs"></span></div>
+  <details><summary>Criteria</summary><ul class="crit" id="crit"></ul></details>
+ </div>
+ <div class="sec">
+  <h2>By parameter</h2>
+  <div id="pars"></div>
+ </div>
+</section>
+</div>
+
+<footer>
+<details><summary>How it works</summary>
+<p>Each parameter has a hidden state, truly worsening or not. The visits are compared with what each state predicts, accounting for visit-to-visit noise, correlated errors at the same visit and the patient's own level; the 32 combinations of states are enumerated exactly. Assumed 12-month change in progression: NT-proBNP +60%, eGFR −25%, 6MWD −50 m, KCCQ −10 points. Parameters are aggregate estimates from the study cohort. The 2025 rule is checked between the first and last value of each parameter.</p>
+</details>
+<p>Research tool, not validated for clinical decisions. Code and method: <a href="https://github.com/castless02/attr-progression-bayes">github.com/castless02/attr-progression-bayes</a></p>
+</footer>
+</div>
+<div class="mini" id="mini" aria-hidden="true"><span><b id="mp"></b>&nbsp; P(progression)</span><span id="mr"></span></div>
+<script>
+{
+const P={
+ MU:[7.6023,4.0212,261.06,67.010],
+ SDI:[1.32447,0.420697,143.228,25.6133],
+ SD:{reml:[0.477968,0.125232,48.6268,12.7594],robust:[0.280971,0.0845370,26.9473,9.52001]},
+ C:[[1,0.09543,-0.19493,0.07628],[0.09543,1,-0.15914,0.01469],[-0.19493,-0.15914,1,0.39048],[0.07628,0.01469,0.39048,1]],
+ EFF:[Math.log(1.6),Math.log(0.75),-50,-10],TAU:0.25,Q:[0.05,0.75],ODI:[0.10,0.30],HF:[0.03,0.20]};
+function logmvn(r,K){const n=r.length,L=K.map(x=>x.slice());let ld=0;
+ for(let j=0;j<n;j++){let s=L[j][j];for(let k=0;k<j;k++)s-=L[j][k]**2;if(s<=0)s=1e-12;L[j][j]=Math.sqrt(s);ld+=Math.log(L[j][j]);
+  for(let i=j+1;i<n;i++){let t=L[i][j];for(let k=0;k<j;k++)t-=L[i][k]*L[j][k];L[i][j]=t/L[j][j];}}
+ const y=new Array(n);let q=0;for(let i=0;i<n;i++){let t=r[i];for(let k=0;k<i;k++)t-=L[i][k]*y[k];y[i]=t/L[i][i];q+=y[i]**2;}
+ return -0.5*q-ld-0.5*n*Math.log(2*Math.PI);}
+// visits: [{m, v:[nt,egfr,mwd,kccq] (null=missing)}], ev:{odi:null|0|1, hf:null|0|1}, noise:'reml'|'robust'
+function terms(visits,ev,noise){
+ const sd=P.SD[noise],S=P.C.map((r,i)=>r.map((c,j)=>c*sd[i]*sd[j]));
+ const vs=visits.filter(x=>x.v.some(y=>y!==null&&!isNaN(y)));
+ const t0=vs.length?Math.min(...vs.map(x=>x.m)):0;const obs=[];
+ vs.forEach((x,k)=>x.v.forEach((y,j)=>{if(y===null||isNaN(y))return;const val=j<2?Math.log(y):y;obs.push({k,j,t:(x.m-t0)/12,y:val});}));
+ const n=obs.length,out=[];
+ for(let zi=0;zi<16;zi++){const z=[0,1,2,3].map(b=>(zi>>b)&1);let lly=0;
+  if(n){const K=[],r=[];for(let a=0;a<n;a++){const A=obs[a];K.push([]);r.push(A.y-(P.MU[A.j]+P.EFF[A.j]*z[A.j]*A.t));
+    for(let c=0;c<n;c++){const B=obs[c];let v=0;if(A.k===B.k)v+=S[A.j][B.j];
+     if(A.j===B.j){const e=Math.abs(P.EFF[A.j]),s=(z[A.j]?P.TAU:0.25*P.TAU)*e;v+=P.SDI[A.j]**2+A.t*B.t*s*s;}
+     if(a===c)v+=1e-9;K[a].push(v);}}
+   lly=logmvn(r,K);}
+  const L=[0,1].map(c=>{let lp=lly;z.forEach(x=>lp+=Math.log(x?P.Q[c]:1-P.Q[c]));
+   if(ev.odi!==null)lp+=Math.log(ev.odi?P.ODI[c]:1-P.ODI[c]);if(ev.hf!==null)lp+=Math.log(ev.hf?P.HF[c]:1-P.HF[c]);return lp;});
+  out.push({z,L,nz:z.reduce((a,b)=>a+b,0)+(ev.odi?1:0)+(ev.hf?1:0)});}
+ return {T:out,n};}
+function post(T,pi){const a=[];T.forEach(o=>{a.push(o.L[0]+Math.log(1-pi));a.push(o.L[1]+Math.log(pi));});
+ const mx=Math.max(...a),w=a.map(x=>Math.exp(x-mx)),s=w.reduce((x,y)=>x+y,0);let pr=0,pc=0;const pd=[0,0,0,0];
+ T.forEach((o,i)=>{const w0=w[2*i]/s,w1=w[2*i+1]/s;pc+=w1;if(o.nz>=2)pr+=w0+w1;o.z.forEach((x,j)=>{if(x)pd[j]+=w0+w1;});});
+ return {p:pr,pc,pd};}
+function rule(visits,ev){const res=[];const nm=[0,1,2,3];
+ nm.forEach(j=>{const v=visits.filter(x=>x.v[j]!==null&&!isNaN(x.v[j])).sort((a,b)=>a.m-b.m);
+  if(v.length<2||v[v.length-1].m===v[0].m){res.push(null);return;}const a=v[0].v[j],b=v[v.length-1].v[j];
+  res.push(j===0?(b/a>1.3&&b-a>700):j===1?(b/a<0.8):j===2?(b-a<-35):(b-a<-5));});
+ res.push(ev.odi===null?null:!!ev.odi);res.push(ev.hf===null?null:!!ev.hf);
+ return {crit:res,n:res.filter(x=>x===true).length,eval:res.filter(x=>x!==null).length};}
+
+
+const NAMES=["NT-proBNP","eGFR","6MWD","KCCQ"],UN=["ng/L","mL/min","m","pts"];
+const PRE={
+ "Patient A":{vis:[[0,"","",350,70],[12,"","",310,64]],odi:0,hf:0},
+ "Patient B":{vis:[[0,2000,60,"",""],[12,3000,42,"",""]],odi:0,hf:0},
+ "Three visits":{vis:[[0,1800,62,380,72],[6,2300,58,360,70],[12,2900,55,330,63]],odi:null,hf:0},
+ "With admission":{vis:[[0,2400,55,300,60],[5,3300,50,"",52],[11,4100,47,255,50]],odi:1,hf:1},
+ "Clear":{vis:[[0,"","","",""],[12,"","","",""]],odi:null,hf:null}};
+let st;try{st=JSON.parse(localStorage.getItem("attr-calc-v3"))}catch(e){}
+if(!st||!Array.isArray(st.vis))st={...JSON.parse(JSON.stringify(PRE["Three visits"])),pi:0.3,noise:"reml",pre:"Three visits"};
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem("attr-calc-v3",JSON.stringify(st))}catch(e){}};
+const num=x=>{if(x===""||x==null)return null;const v=parseFloat(String(x).replace(",","."));return isNaN(v)?null:v};
+const H=["Mo.","NT&#8209;proBNP<br>ng/L","eGFR<br>mL/min","6MWD<br>m","KCCQ<br>points",""];
+function renderPre(){$("presets").innerHTML=Object.keys(PRE).map(k=>`<button type="button" data-p="${k}" class="${st.pre===k?"on":""}">${k}</button>`).join("")}
+function renderVis(){$("vis").innerHTML=H.map(h=>`<div class="h">${h}</div>`).join("")+st.vis.map((r,i)=>r.map((v,j)=>`<input inputmode="decimal" data-i="${i}" data-j="${j}" value="${v==null?"":v}" placeholder="${j?"—":""}" aria-label="${j?NAMES[j-1]:"Month"}, visit ${i+1}">`).join("")+`<button class="x" type="button" data-d="${i}" aria-label="Remove visit ${i+1}">×</button>`).join("")}
+function renderSeg(){document.querySelectorAll(".seg").forEach(s=>{const k=s.dataset.k;const o=k==="noise"?[["reml","REML"],["robust","Robust"]]:[[1,"Yes"],[0,"No"],[null,"Unknown"]];
+ s.innerHTML=o.map(([v,l])=>`<button type="button" data-v="${v}" class="${String(st[k])===String(v)?"on":""}">${l}</button>`).join("")})}
+function compute(){
+ const visits=st.vis.map(r=>({m:num(r[0]),v:r.slice(1).map(num)})).filter(x=>x.m!==null);
+ const ev={odi:st.odi,hf:st.hf},T=terms(visits,ev,st.noise),R=post(T.T,st.pi),a=post(T.T,.15).p,b=post(T.T,.5).p,lo=Math.min(a,b),hi=Math.max(a,b),ru=rule(visits,ev);
+ $("p").textContent=R.p.toFixed(2);$("dot").style.left=(R.p*100)+"%";$("rg").style.left=(lo*100)+"%";$("rg").style.width=((hi-lo)*100)+"%";
+ $("range").textContent=T.n?`Shaded: ${lo.toFixed(2)}–${hi.toFixed(2)} for π from 0.15 to 0.50`:"No values entered yet";
+ const pos=R.p>=.5,rp=ru.n>=2;
+ $("verdict").textContent=pos?"Progression is likely.":(R.p>=.3?"Progression is possible but not shown.":"The changes are compatible with noise.");
+ $("rule").innerHTML=`<b class="${rp?"posw":""}">${rp?"Positive":"Negative"}</b>`;$("rs").textContent=`${ru.n} of ${ru.eval} evaluable criteria met${pos!==rp?" · disagrees with the model":""}`;
+ const CN=["NT-proBNP +30% and +700 ng/L","eGFR −20%","6MWD −35 m","KCCQ −5 points","Diuretic intensified","HF hospitalization"];
+ $("crit").innerHTML=CN.map((c,i)=>{const v=ru.crit[i];return `<li><span>${c}</span><em class="${v?"m":""}">${v===null?"n/a":v?"met":"not met"}</em></li>`}).join("");
+ $("pars").innerHTML=NAMES.map((n,j)=>{const v=visits.filter(x=>x.v[j]!==null).sort((a,b)=>a.m-b.m);let ch="not measured";
+  if(v.length===1)ch="one value";if(v.length>1){const a=v[0].v[j],b=v[v.length-1].v[j];ch=j<2?`${a} → ${b} ${UN[j]}, ${b>=a?"+":"−"}${Math.abs(Math.round((b/a-1)*100))}%`:`${a} → ${b} ${UN[j]}, ${b>=a?"+":"−"}${Math.abs(b-a)}`}
+  return `<div class="par"><span>${n}</span><span class="bar"><i style="width:${(R.pd[j]*100).toFixed(1)}%"></i></span><span class="v">${R.pd[j].toFixed(2)}</span><small>${ch}</small></div>`}).join("");
+ $("mp").textContent=R.p.toFixed(2);$("mr").textContent=`Rule: ${rp?"positive":"negative"}`;
+ $("piV").textContent=Number(st.pi).toFixed(2);$("pi").value=st.pi;save()}
+function all(){renderPre();renderVis();renderSeg();compute()}
+$("presets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const p=PRE[b.dataset.p];st.vis=JSON.parse(JSON.stringify(p.vis));st.odi=p.odi;st.hf=p.hf;st.pre=b.dataset.p;all()});
+$("vis").addEventListener("input",e=>{const t=e.target;if(t.dataset.i===undefined)return;st.vis[+t.dataset.i][+t.dataset.j]=t.value;st.pre=null;renderPre();compute()});
+$("vis").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b||st.vis.length<=1)return;st.vis.splice(+b.dataset.d,1);st.pre=null;all()});
+$("add").addEventListener("click",()=>{const ms=st.vis.map(r=>num(r[0])).filter(x=>x!==null);st.vis.push([ms.length?Math.max(...ms)+6:0,"","","",""]);st.pre=null;all()});
+document.querySelectorAll(".seg").forEach(s=>s.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=s.dataset.k,v=b.dataset.v;st[k]=v==="null"?null:k==="noise"?v:+v;renderSeg();compute()}));
+$("pi").addEventListener("input",e=>{st.pi=+e.target.value;compute()});
+const io=new IntersectionObserver(es=>es.forEach(x=>$("mini").classList.toggle("show",!x.isIntersecting)),{threshold:0});io.observe($("p"));
+all();
+}
+</script>
+</body></html>

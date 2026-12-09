@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the article below."
+title: "attr-progression-bayes"
+type: software
+license: MIT
+authors:
+  - family-names: Castelli
+    given-names: Giovanni
+    affiliation: "University of Palermo"
+repository-code: "https://github.com/castless02/attr-progression-bayes"
+preferred-citation:
+  type: article
+  title: "Misclassification of k-of-n progression criteria under measurement noise and missing data: an exact Bayesian latent-state approach, with application to transthyretin amyloid cardiomyopathy"
+  authors:
+    - family-names: Castelli
+      given-names: Giovanni
+    - family-names: Di Lisi
+      given-names: Daniela
+    - family-names: Madaudo
+      given-names: Cristina
+    - family-names: Novo
+      given-names: Giuseppina
+  year: 2026
+  status: in-preparation
